@@ -4,7 +4,7 @@ plugins {
 
 allprojects {
     group = 'com.aionn'
-    version = '0.1.0-SNAPSHOT'
+    version = '0.1.0'
 }
 
 subprojects {
@@ -60,7 +60,7 @@ subprojects {
             maven {
                 name = 'GitHubPackages'
                 url = uri(findProperty('githubPackagesUrl')
-                        ?: 'https://maven.pkg.github.com/Aionn-Ecommerce-Platform/aionn-platform-shared')
+                        ?: 'https://maven.pkg.github.com/aionn-ecommerce-platform/aionn-platform-shared')
                 credentials {
                     username = System.getenv('GITHUB_ACTOR') ?: findProperty('gpr.user')
                     password = System.getenv('GITHUB_TOKEN') ?: findProperty('gpr.key')
