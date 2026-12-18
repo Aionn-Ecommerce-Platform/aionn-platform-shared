@@ -12,6 +12,12 @@ dependencies {
         api project(':shared-messaging')
         api project(':shared-observability')
         api project(':shared-test')
+        api 'org.springframework.boot:spring-boot-dependencies:4.1.2'
+        api 'org.springframework.cloud:spring-cloud-dependencies:2025.1.2'
+        api 'io.grpc:grpc-bom:1.68.1'
+        api 'io.github.resilience4j:resilience4j-bom:2.4.0'
+        api 'org.mapstruct:mapstruct:1.6.3'
+        api 'org.testcontainers:testcontainers-bom:1.21.4'
     }
 }
 
