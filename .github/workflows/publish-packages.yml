@@ -32,4 +32,12 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           chmod +x ./gradlew
-          ./gradlew publish --no-daemon
+          ./gradlew :shared-kernel:jar --no-daemon
+          JAR=$(ls shared-kernel/build/libs/*.jar | head -1)
+          CODE=$(curl -sS -o /tmp/pkg-response.txt -w '%{http_code}' -X PUT \
+            -u "$GITHUB_ACTOR:$GITHUB_TOKEN" \
+            --upload-file "$JAR" \
+            "https://maven.pkg.github.com/aionn-ecommerce-platform/aionn-platform-shared/com/aionn/shared-kernel/0.1.0/shared-kernel-0.1.0.jar")
+          echo "curl_http_code=$CODE"
+          cat /tmp/pkg-response.txt
+          test "$CODE" = "201" -o "$CODE" = "200"
