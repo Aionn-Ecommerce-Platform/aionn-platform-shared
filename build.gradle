@@ -3,7 +3,7 @@ plugins {
 }
 
 allprojects {
-    group = 'com.aionn'
+    group = 'com.aionn.platform'
     version = '0.1.0'
 }
 
