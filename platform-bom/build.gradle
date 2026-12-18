@@ -1,0 +1,25 @@
+plugins {
+    id 'java-platform'
+    id 'maven-publish'
+}
+
+dependencies {
+    constraints {
+        api project(':shared-kernel')
+        api project(':shared-web')
+        api project(':shared-security-web')
+        api project(':shared-cache')
+        api project(':shared-messaging')
+        api project(':shared-observability')
+        api project(':shared-test')
+    }
+}
+
+publishing {
+    publications {
+        mavenBom(MavenPublication) {
+            from components.javaPlatform
+            artifactId = 'aionn-platform-bom'
+        }
+    }
+}

@@ -1,0 +1,23 @@
+pluginManagement {
+    repositories {
+        gradlePluginPortal()
+        mavenCentral()
+    }
+}
+
+dependencyResolutionManagement {
+    repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+    repositories {
+        mavenCentral()
+    }
+}
+
+rootProject.name = 'aionn-platform-shared'
+include 'shared-kernel'
+include 'shared-web'
+include 'shared-security-web'
+include 'shared-cache'
+include 'shared-messaging'
+include 'shared-observability'
+include 'shared-test'
+include 'platform-bom'
