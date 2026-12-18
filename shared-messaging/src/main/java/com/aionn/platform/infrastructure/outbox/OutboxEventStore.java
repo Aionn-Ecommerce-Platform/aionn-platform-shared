@@ -1,7 +1,7 @@
 package com.aionn.platform.infrastructure.outbox;
 
 import com.aionn.sharedkernel.domain.model.EventEnvelope;
-import com.aionn.platform.messaging.event.IntegrationEvent;
+import com.aionn.contracts.event.IntegrationEvent;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.sql.Timestamp;

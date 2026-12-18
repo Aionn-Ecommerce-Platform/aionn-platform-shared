@@ -1,7 +1,7 @@
 package com.aionn.platform.integration.publisher;
 
-import com.aionn.platform.messaging.event.IntegrationEvent;
-import com.aionn.platform.messaging.event.IntegrationEventPublisher;
+import com.aionn.contracts.event.IntegrationEvent;
+import com.aionn.contracts.publisher.IntegrationEventPublisher;
 import lombok.extern.slf4j.Slf4j;
 import com.aionn.platform.infrastructure.outbox.OutboxEventStore;
 import org.springframework.beans.factory.annotation.Autowired;

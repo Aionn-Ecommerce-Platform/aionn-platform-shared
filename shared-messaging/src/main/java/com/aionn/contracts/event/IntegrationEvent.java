@@ -1,11 +1,10 @@
-package com.aionn.platform.messaging.event;
+package com.aionn.contracts.event;
 
 import java.time.Clock;
 import java.time.Instant;
 import java.util.List;
 import java.util.Objects;
 
-/** Runtime integration event contract for the shared outbox/inbox pipeline. */
 public interface IntegrationEvent {
 
     String eventId();
@@ -66,6 +65,48 @@ public interface IntegrationEvent {
         }
     }
 
+    interface MerchantScoped extends IntegrationEvent {
+        String merchantId();
+
+        @Override
+        default String aggregateType() {
+            return "Merchant";
+        }
+
+        @Override
+        default String aggregateId() {
+            return merchantId();
+        }
+    }
+
+    interface ProductScoped extends IntegrationEvent {
+        String productId();
+
+        @Override
+        default String aggregateType() {
+            return "Product";
+        }
+
+        @Override
+        default String aggregateId() {
+            return productId();
+        }
+    }
+
+    interface ConversationScoped extends IntegrationEvent {
+        String conversationId();
+
+        @Override
+        default String aggregateType() {
+            return "Conversation";
+        }
+
+        @Override
+        default String aggregateId() {
+            return conversationId();
+        }
+    }
+
     interface UserScoped extends IntegrationEvent {
         String userId();
 
@@ -77,6 +118,34 @@ public interface IntegrationEvent {
         @Override
         default String aggregateId() {
             return userId();
+        }
+    }
+
+    interface ReservationScoped extends IntegrationEvent {
+        String reservationId();
+
+        @Override
+        default String aggregateType() {
+            return "Reservation";
+        }
+
+        @Override
+        default String aggregateId() {
+            return reservationId();
+        }
+    }
+
+    interface WarehouseScoped extends IntegrationEvent {
+        String warehouseId();
+
+        @Override
+        default String aggregateType() {
+            return "Warehouse";
+        }
+
+        @Override
+        default String aggregateId() {
+            return warehouseId();
         }
     }
 

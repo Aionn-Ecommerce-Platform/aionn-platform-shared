@@ -2,7 +2,7 @@ package com.aionn.platform.infrastructure.outbox;
 
 import com.aionn.sharedkernel.domain.model.DomainEvent;
 import com.aionn.sharedkernel.domain.model.EventEnvelope;
-import com.aionn.platform.messaging.event.IntegrationEvent;
+import com.aionn.contracts.event.IntegrationEvent;
 import java.lang.reflect.Method;
 import org.aspectj.lang.ProceedingJoinPoint;
 import org.aspectj.lang.annotation.Around;
