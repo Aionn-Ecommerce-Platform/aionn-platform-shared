@@ -43,3 +43,29 @@ subprojects {
         testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
     }
 }
+// Publish shared-* artifacts and platform-bom to GitHub Packages (manual/local-first).
+subprojects {
+    apply plugin: 'maven-publish'
+
+    publishing {
+        publications {
+            if (project.path != ':platform-bom') {
+                mavenJava(MavenPublication) {
+                    from components.java
+                    artifactId = project.name
+                }
+            }
+        }
+        repositories {
+            maven {
+                name = 'GitHubPackages'
+                url = uri(findProperty('githubPackagesUrl')
+                        ?: 'https://maven.pkg.github.com/Aionn-Ecommerce-Platform/aionn-platform-shared')
+                credentials {
+                    username = System.getenv('GITHUB_ACTOR') ?: findProperty('gpr.user')
+                    password = System.getenv('GITHUB_TOKEN') ?: findProperty('gpr.key')
+                }
+            }
+        }
+    }
+}
