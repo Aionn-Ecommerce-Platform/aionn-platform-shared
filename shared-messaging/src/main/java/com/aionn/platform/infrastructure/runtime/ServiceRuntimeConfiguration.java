@@ -3,6 +3,7 @@ package com.aionn.platform.infrastructure.runtime;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
+import org.springframework.boot.context.properties.ConfigurationPropertiesScan;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.scheduling.annotation.EnableAsync;
 import org.springframework.scheduling.annotation.EnableScheduling;
@@ -17,6 +18,7 @@ import java.util.concurrent.ThreadPoolExecutor;
 @Configuration(proxyBeanMethods = false)
 @EnableScheduling
 @EnableAsync
+@ConfigurationPropertiesScan("com.aionn")
 public class ServiceRuntimeConfiguration {
 
     @Bean
