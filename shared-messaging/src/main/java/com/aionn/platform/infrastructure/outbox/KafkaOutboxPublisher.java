@@ -18,17 +18,17 @@ public class KafkaOutboxPublisher {
 
     private static final Logger log = LoggerFactory.getLogger(KafkaOutboxPublisher.class);
 
-    private final ObjectProvider<KafkaTemplate<Object, Object>> kafkaTemplateProvider;
+    private final ObjectProvider<KafkaTemplate<String, String>> kafkaTemplateProvider;
     private final ObjectMapper objectMapper;
 
-    public KafkaOutboxPublisher(ObjectProvider<KafkaTemplate<Object, Object>> kafkaTemplateProvider,
+    public KafkaOutboxPublisher(ObjectProvider<KafkaTemplate<String, String>> kafkaTemplateProvider,
                                 ObjectMapper objectMapper) {
         this.kafkaTemplateProvider = kafkaTemplateProvider;
         this.objectMapper = objectMapper;
     }
 
     public void publish(OutboxEventRecord record, Object payload) {
-        KafkaTemplate<Object, Object> template = kafkaTemplateProvider.getIfAvailable();
+        KafkaTemplate<String, String> template = kafkaTemplateProvider.getIfAvailable();
         if (template == null) {
             throw new IllegalStateException("KafkaTemplate is not available");
         }
