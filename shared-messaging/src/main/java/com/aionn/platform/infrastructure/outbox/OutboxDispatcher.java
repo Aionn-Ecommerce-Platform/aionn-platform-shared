@@ -10,6 +10,7 @@ import java.time.Clock;
 import java.util.UUID;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
@@ -27,9 +28,11 @@ public class OutboxDispatcher {
     private final int maxAttempts;
     private final Duration leaseDuration;
     private final Clock clock;
+    private final ObjectProvider<KafkaOutboxPublisher> kafkaPublisherProvider;
 
     public OutboxDispatcher(OutboxEventRepository repository, ObjectMapper objectMapper,
-            ApplicationEventPublisher eventPublisher, OutboxProperties properties, Clock clock) {
+            ApplicationEventPublisher eventPublisher, OutboxProperties properties, Clock clock,
+            ObjectProvider<KafkaOutboxPublisher> kafkaPublisherProvider) {
         this.repository = repository;
         this.objectMapper = objectMapper;
         this.eventPublisher = eventPublisher;
@@ -37,6 +40,7 @@ public class OutboxDispatcher {
         this.maxAttempts = properties.maxAttempts();
         this.leaseDuration = Duration.ofSeconds(properties.leaseDurationSeconds());
         this.clock = clock;
+        this.kafkaPublisherProvider = kafkaPublisherProvider;
     }
 
     @Scheduled(fixedDelayString = "${aionn.outbox.poll-delay-ms:1000}", scheduler = "outboxTaskScheduler")
@@ -58,6 +62,10 @@ public class OutboxDispatcher {
                     eventPublisher.publishEvent(envelope.payload());
                 }
             } else {
+                KafkaOutboxPublisher kafkaPublisher = kafkaPublisherProvider.getIfAvailable();
+                if (kafkaPublisher != null) {
+                    kafkaPublisher.publish(record, payload);
+                }
                 eventPublisher.publishEvent(payload);
             }
             markPublished(record.eventId());

@@ -14,6 +14,8 @@ dependencies {
     api 'org.springframework.cloud:spring-cloud-starter-loadbalancer'
     implementation 'io.micrometer:micrometer-core'
     implementation 'org.springframework.kafka:spring-kafka'
+    api 'net.javacrumbs.shedlock:shedlock-spring:7.7.0'
+    api 'net.javacrumbs.shedlock:shedlock-provider-jdbc-template:7.7.0'
     compileOnly 'org.projectlombok:lombok:1.18.30'
     annotationProcessor 'org.projectlombok:lombok:1.18.30'
     testCompileOnly 'org.projectlombok:lombok:1.18.30'
