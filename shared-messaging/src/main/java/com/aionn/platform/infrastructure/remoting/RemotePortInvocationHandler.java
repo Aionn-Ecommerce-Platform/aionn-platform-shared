@@ -16,14 +16,14 @@ class RemotePortInvocationHandler implements InvocationHandler {
 
     private final Class<?> portInterface;
     private final RestClient client;
-    private final String serviceName;
+    private final String baseUrl;
     private final String domain;
 
     RemotePortInvocationHandler(Class<?> portInterface, RestClient client) {
         this.portInterface = portInterface;
         this.client = client;
-        this.serviceName = RemotePortSupport.serviceNameOf(portInterface);
         this.domain = RemotePortSupport.domainOf(portInterface);
+        this.baseUrl = RemotePortSupport.baseUrlOf(domain);
     }
 
     @Override
@@ -37,7 +37,7 @@ class RemotePortInvocationHandler implements InvocationHandler {
             };
         }
 
-        String path = "http://" + serviceName + "/internal/rpc/" + domain + "/"
+        String path = baseUrl + "/internal/rpc/" + domain + "/"
                 + portInterface.getSimpleName() + "/" + method.getName();
         String requestJson;
         try {

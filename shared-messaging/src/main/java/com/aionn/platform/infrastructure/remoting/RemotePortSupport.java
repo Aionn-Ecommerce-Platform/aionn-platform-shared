@@ -11,6 +11,7 @@ import org.springframework.core.io.support.PathMatchingResourcePatternResolver;
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 final class RemotePortSupport {
@@ -20,6 +21,18 @@ final class RemotePortSupport {
             .registerModule(new Jdk8Module())
             .disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS)
             .disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
+
+    private static final Map<String, Integer> DEFAULT_PORTS = Map.of(
+            "identity", 8081,
+            "catalog", 8082,
+            "inventory", 8083,
+            "ordering", 8084,
+            "payment", 8085,
+            "shipping", 8086,
+            "promotion", 8087,
+            "notification", 8088,
+            "recommendation", 8089,
+            "chat", 8090);
 
     private RemotePortSupport() {
     }
@@ -73,7 +86,16 @@ final class RemotePortSupport {
         return "unknown";
     }
 
-    static String serviceNameOf(Class<?> portInterface) {
-        return "aionn-" + domainOf(portInterface) + "-service";
+    static String baseUrlOf(String domain) {
+        String envKey = "AIONN_REMOTE_" + domain.toUpperCase().replace('-', '_') + "_URL";
+        String override = System.getenv(envKey);
+        if (override == null || override.isBlank()) {
+            override = System.getProperty("aionn.remoting.base-url." + domain);
+        }
+        if (override != null && !override.isBlank()) {
+            return override.endsWith("/") ? override.substring(0, override.length() - 1) : override;
+        }
+        int port = DEFAULT_PORTS.getOrDefault(domain, 8080);
+        return "http://aionn-" + domain + "-service:" + port;
     }
 }
