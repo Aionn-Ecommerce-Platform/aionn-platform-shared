@@ -15,7 +15,9 @@ public class RemotePortProxyFactoryBean implements FactoryBean<Object> {
 
     @Override
     public Object getObject() {
-        RestClient client = RestClient.builder().build();
+        RestClient client = RestClient.builder()
+                .requestInterceptor(new RemotePortTraceContextInterceptor())
+                .build();
         return Proxy.newProxyInstance(
                 portInterface.getClassLoader(),
                 new Class<?>[]{portInterface},
