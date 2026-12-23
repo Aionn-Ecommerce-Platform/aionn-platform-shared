@@ -52,16 +52,18 @@ final class RemotePortSupport {
     }
 
     private static Duration timeout(String envKey, String propertyKey, Duration fallback) {
-        String raw = System.getenv(envKey);
+        // A JVM system property takes precedence over the environment so tests/launchers can
+        // override an inherited container environment deterministically.
+        String raw = System.getProperty(propertyKey);
         if (raw == null || raw.isBlank()) {
-            raw = System.getProperty(propertyKey);
+            raw = System.getenv(envKey);
         }
         if (raw == null || raw.isBlank()) {
             return fallback;
         }
         try {
             long millis = Long.parseLong(raw.trim());
-            return millis > 0 ? Duration.ofMillis(millis) : fallback;
+            return millis > 0 && millis <= Integer.MAX_VALUE ? Duration.ofMillis(millis) : fallback;
         } catch (NumberFormatException ignored) {
             return fallback;
         }

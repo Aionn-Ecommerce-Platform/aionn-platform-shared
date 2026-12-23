@@ -4,6 +4,7 @@ import com.aionn.contracts.port.identity.UserProfileLookupPort;
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpServer;
 import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
@@ -27,6 +28,13 @@ class RemotePortTimeoutsTest {
     private String previousConnect;
     private String previousRead;
 
+    @BeforeEach
+    void snapshotProperties() {
+        previousBaseUrl = System.getProperty(BASE_URL_PROPERTY);
+        previousConnect = System.getProperty(CONNECT_PROPERTY);
+        previousRead = System.getProperty(READ_PROPERTY);
+    }
+
     @AfterEach
     void tearDown() {
         if (server != null) {
@@ -46,9 +54,6 @@ class RemotePortTimeoutsTest {
     }
 
     private void startServer(boolean slow) throws IOException {
-        previousBaseUrl = System.getProperty(BASE_URL_PROPERTY);
-        previousConnect = System.getProperty(CONNECT_PROPERTY);
-        previousRead = System.getProperty(READ_PROPERTY);
         server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
         server.createContext("/internal/rpc/identity/UserProfileLookupPort/findProfiles", exchange -> {
             drain(exchange);
@@ -110,6 +115,12 @@ class RemotePortTimeoutsTest {
         System.setProperty(READ_PROPERTY, "4500");
         assertThat(RemotePortSupport.connectTimeout()).isEqualTo(Duration.ofMillis(750));
         assertThat(RemotePortSupport.readTimeout()).isEqualTo(Duration.ofMillis(4500));
+
+        // Values beyond Integer.MAX_VALUE milliseconds are rejected instead of overflowing.
+        System.setProperty(CONNECT_PROPERTY, "3000000000");
+        System.setProperty(READ_PROPERTY, "3000000000");
+        assertThat(RemotePortSupport.connectTimeout()).isEqualTo(Duration.ofSeconds(2));
+        assertThat(RemotePortSupport.readTimeout()).isEqualTo(Duration.ofSeconds(10));
     }
 
     private static void drain(HttpExchange exchange) throws IOException {
