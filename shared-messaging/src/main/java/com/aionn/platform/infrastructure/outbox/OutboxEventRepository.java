@@ -60,19 +60,19 @@ class OutboxEventRepository {
                 """, eventId, owner) == 1;
     }
 
-    boolean wasProcessed(String consumerId, String eventId) {
-        Integer count = jdbcTemplate.queryForObject(
-                "SELECT COUNT(*) FROM event_inbox WHERE consumer_id = ? AND event_id = ?",
-                Integer.class, consumerId, eventId);
-        return count != null && count > 0;
-    }
-
-    void markProcessed(String consumerId, String eventId) {
-        jdbcTemplate.update("""
+    /**
+     * Tries to claim an event for a consumer inside the caller's transaction.
+     *
+     * @return {@code true} if this call inserted the inbox row (the consumer owns the event);
+     *         {@code false} if the event was already processed (or claimed by a committed
+     *         transaction). The row disappears again if the caller rolls back.
+     */
+    boolean tryClaim(String consumerId, String eventId) {
+        return jdbcTemplate.update("""
                 INSERT INTO event_inbox (consumer_id, event_id)
                 VALUES (?, ?)
                 ON CONFLICT (consumer_id, event_id) DO NOTHING
-                """, consumerId, eventId);
+                """, consumerId, eventId) == 1;
     }
 
     boolean markFailed(String eventId, String owner, String error, Instant nextAttempt,
