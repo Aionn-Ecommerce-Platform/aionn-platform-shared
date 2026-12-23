@@ -42,14 +42,19 @@ class OutboxConsumerInboxAspect {
         String consumerId = consumerId(joinPoint);
         try {
             return transactionTemplate.execute(status -> {
-                if (repository.wasProcessed(consumerId, eventId)) {
+                // Atomic claim: INSERT ... ON CONFLICT DO NOTHING. A concurrent consumer of the
+                // same event blocks on the unique index until this transaction ends and then
+                // gets 0 inserted rows, so the event is handled exactly once even without a
+                // prior SELECT (which could not distinguish "not processed" from "in flight").
+                if (!repository.tryClaim(consumerId, eventId)) {
                     return null;
                 }
                 try {
-                    Object result = joinPoint.proceed();
-                    repository.markProcessed(consumerId, eventId);
-                    return result;
+                    return joinPoint.proceed();
                 } catch (Throwable throwable) {
+                    // Roll back the claim together with the listener's writes so the event can be
+                    // redelivered and processed again (Kafka retry / DLT).
+                    status.setRollbackOnly();
                     throw new ListenerInvocationException(throwable);
                 }
             });
