@@ -8,6 +8,7 @@ import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import org.springframework.core.io.Resource;
 import org.springframework.core.io.support.PathMatchingResourcePatternResolver;
 
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -34,7 +35,38 @@ final class RemotePortSupport {
             "recommendation", 8089,
             "chat", 8090);
 
+    private static final Duration DEFAULT_CONNECT_TIMEOUT = Duration.ofSeconds(2);
+    private static final Duration DEFAULT_READ_TIMEOUT = Duration.ofSeconds(10);
+
     private RemotePortSupport() {
+    }
+
+    static Duration connectTimeout() {
+        return timeout("AIONN_REMOTE_RPC_CONNECT_TIMEOUT_MS",
+                "aionn.remoting.connect-timeout-ms", DEFAULT_CONNECT_TIMEOUT);
+    }
+
+    static Duration readTimeout() {
+        return timeout("AIONN_REMOTE_RPC_READ_TIMEOUT_MS",
+                "aionn.remoting.read-timeout-ms", DEFAULT_READ_TIMEOUT);
+    }
+
+    private static Duration timeout(String envKey, String propertyKey, Duration fallback) {
+        // A JVM system property takes precedence over the environment so tests/launchers can
+        // override an inherited container environment deterministically.
+        String raw = System.getProperty(propertyKey);
+        if (raw == null || raw.isBlank()) {
+            raw = System.getenv(envKey);
+        }
+        if (raw == null || raw.isBlank()) {
+            return fallback;
+        }
+        try {
+            long millis = Long.parseLong(raw.trim());
+            return millis > 0 && millis <= Integer.MAX_VALUE ? Duration.ofMillis(millis) : fallback;
+        } catch (NumberFormatException ignored) {
+            return fallback;
+        }
     }
 
     static List<Class<?>> portInterfaces() {

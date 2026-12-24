@@ -4,6 +4,7 @@ import com.fasterxml.jackson.databind.JavaType;
 import com.fasterxml.jackson.databind.JsonNode;
 import org.springframework.http.MediaType;
 import org.springframework.web.client.RestClient;
+import org.springframework.web.client.RestClientException;
 import org.springframework.web.client.RestClientResponseException;
 
 import java.lang.reflect.InvocationHandler;
@@ -56,6 +57,9 @@ class RemotePortInvocationHandler implements InvocationHandler {
                     .body(String.class);
         } catch (RestClientResponseException ex) {
             throw translateError(method, ex.getResponseBodyAsString(), ex);
+        } catch (RestClientException ex) {
+            throw new RemotePortException("Remote port call failed for " + domain + "#"
+                    + portInterface.getSimpleName() + "." + method.getName() + ": " + ex.getMessage(), ex);
         }
 
         Class<?> returnType = method.getReturnType();

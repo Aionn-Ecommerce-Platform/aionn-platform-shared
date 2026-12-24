@@ -1,9 +1,11 @@
 package com.aionn.platform.infrastructure.remoting;
 
 import org.springframework.beans.factory.FactoryBean;
+import org.springframework.http.client.JdkClientHttpRequestFactory;
 import org.springframework.web.client.RestClient;
 
 import java.lang.reflect.Proxy;
+import java.net.http.HttpClient;
 
 public class RemotePortProxyFactoryBean implements FactoryBean<Object> {
 
@@ -15,7 +17,13 @@ public class RemotePortProxyFactoryBean implements FactoryBean<Object> {
 
     @Override
     public Object getObject() {
+        HttpClient httpClient = HttpClient.newBuilder()
+                .connectTimeout(RemotePortSupport.connectTimeout())
+                .build();
+        JdkClientHttpRequestFactory requestFactory = new JdkClientHttpRequestFactory(httpClient);
+        requestFactory.setReadTimeout(RemotePortSupport.readTimeout());
         RestClient client = RestClient.builder()
+                .requestFactory(requestFactory)
                 .requestInterceptor(new RemotePortTraceContextInterceptor())
                 .build();
         return Proxy.newProxyInstance(
